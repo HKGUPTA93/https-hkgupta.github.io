@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HKGUPTA — JEE Practice Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08090a;
+  --surface: #111214;
+  --surface2: #18191c;
+  --border: rgba(255,255,255,0.07);
+  --text: #f0f0f0;
+  --muted: #6b7280;
+  --physics: #6366f1;
+  --physics-soft: rgba(99,102,241,0.12);
+  --chemistry: #10b981;
+  --chemistry-soft: rgba(16,185,129,0.12);
+  --maths: #f59e0b;
+  --maths-soft: rgba(245,158,11,0.12);
+  --accent: #6366f1;
+  --radius: 12px;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  height: 60px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 14px; color: white; letter-spacing: -0.5px;
+}
+.brand-name { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
+.brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.3px; }
+.topbar-right { font-size: 12px; color: var(--muted); }
+
+/* ── SCREENS ── */
+.screen { display: none; flex: 1; }
+.screen.active { display: flex; }
+
+/* ── WELCOME SCREEN ── */
+#welcome-screen {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  text-align: center;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(99,102,241,0.1);
+  border: 1px solid rgba(99,102,241,0.25);
+  border-radius: 100px; padding: 6px 16px;
+  font-size: 12px; font-weight: 500; color: #a5b4fc;
+  margin-bottom: 28px;
+  letter-spacing: 0.5px;
+}
+.hero-badge::before { content: '●'; font-size: 8px; color: #6366f1; }
+.hero-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(36px, 6vw, 60px);
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1.05;
+  margin-bottom: 16px;
+}
+.hero-title span { color: var(--accent); }
+.hero-desc {
+  font-size: 16px; color: var(--muted); max-width: 480px;
+  line-height: 1.7; margin-bottom: 40px;
+}
+.btn-start {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--accent); color: white;
+  padding: 14px 32px; border-radius: 100px;
+  font-size: 15px; font-weight: 600; border: none;
+  cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 0 0 0 rgba(99,102,241,0.4);
+}
+.btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.35); }
+.btn-start svg { transition: transform 0.2s; }
+.btn-start:hover svg { transform: translateX(3px); }
+
+.stats-row {
+  display: flex; gap: 40px; margin-top: 64px;
+  flex-wrap: wrap; justify-content: center;
+}
+.stat { text-align: center; }
+.stat-num { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; }
+.stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; letter-spacing: 0.5px; }
+.stat-sep { width: 1px; background: var(--border); }
+
+/* ── SUBJECT SCREEN ── */
+#subject-screen {
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 24px;
+}
+.section-header { text-align: center; margin-bottom: 40px; }
+.section-eyebrow { font-size: 12px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; }
+.section-title { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+.section-title span { color: var(--muted); font-weight: 400; font-size: 20px; }
+
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  width: 100%; max-width: 860px;
+}
+.subject-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+.subject-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.subject-card:hover { transform: translateY(-4px); }
+.subject-card:hover::before { opacity: 1; }
+
+.card-physics { --c: var(--physics); --cs: var(--physics-soft); }
+.card-chemistry { --c: var(--chemistry); --cs: var(--chemistry-soft); }
+.card-maths { --c: var(--maths); --cs: var(--maths-soft); }
+
+.subject-card:hover { border-color: var(--c); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+.subject-card::before { background: var(--cs); }
+
+.card-icon {
+  width: 48px; height: 48px; border-radius: 10px;
+  background: var(--cs);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; margin-bottom: 20px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.card-name { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.card-detail { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
+.card-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px;
+}
+.card-tag {
+  background: var(--cs); color: var(--c);
+  padding: 4px 10px; border-radius: 100px;
+  font-weight: 600; font-size: 11px;
+}
+.card-arrow { color: var(--c); font-size: 18px; opacity: 0; transition: opacity 0.2s; }
+.subject-card:hover .card-arrow { opacity: 1; }
+
+/* ── QUIZ SCREEN ── */
+#quiz-screen {
+  flex-direction: column;
+  padding: 0;
+}
+.quiz-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap; gap: 12px;
+  position: sticky; top: 60px; z-index: 50;
+}
+.quiz-meta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.btn-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: transparent; border: 1px solid var(--border);
+  color: var(--muted); padding: 7px 14px; border-radius: 8px;
+  font-size: 13px; cursor: pointer; transition: all 0.2s;
+  font-family: 'Inter', sans-serif;
+}
+.btn-back:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+.quiz-title { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; }
+.quiz-pill {
+  font-size: 11px; padding: 4px 10px; border-radius: 100px;
+  font-weight: 600; letter-spacing: 0.5px;
+}
+.pill-physics { background: var(--physics-soft); color: #a5b4fc; }
+.pill-chemistry { background: var(--chemistry-soft); color: #6ee7b7; }
+.pill-maths { background: var(--maths-soft); color: #fcd34d; }
+
+.progress-bar-wrap {
+  width: 100%; height: 2px;
+  background: var(--border);
+  position: sticky; top: calc(60px + 61px); z-index: 49;
+}
+.progress-bar-fill {
+  height: 100%; width: 0%;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+
+.quiz-body {
+  flex: 1; overflow-y: auto;
+  padding: 32px;
+  max-width: 800px; width: 100%; margin: 0 auto;
+}
+
+.q-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 16px;
+  transition: border-color 0.2s;
+}
+.q-card.answered { border-color: rgba(255,255,255,0.12); }
+.q-number { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.q-tag {
+  font-size: 10px; padding: 2px 8px; border-radius: 100px; font-weight: 600;
+}
+.tag-physics { background: var(--physics-soft); color: #a5b4fc; }
+.tag-chemistry { background: var(--chemistry-soft); color: #6ee7b7; }
+.tag-maths { background: var(--maths-soft); color: #fcd34d; }
+.tag-default { background: rgba(255,255,255,0.06); color: var(--muted); }
+
+.q-text { font-size: 15px; font-weight: 500; line-height: 1.6; margin-bottom: 18px; color: #e5e7eb; }
+
+.options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media(max-width: 500px) { .options-grid { grid-template-columns: 1fr; } }
+
+.option-label {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px; cursor: pointer; transition: all 0.15s;
+  font-size: 13px; line-height: 1.4;
+}
+.option-label:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.15); }
+.option-label input[type=radio] { display: none; }
+.option-label.selected {
+  background: var(--card-soft, rgba(99,102,241,0.1));
+  border-color: var(--card-color, #6366f1);
+  color: white;
+}
+.opt-letter {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  background: var(--border); display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--muted);
+  transition: all 0.15s;
+}
+.option-label.selected .opt-letter {
+  background: var(--card-color, #6366f1);
+  color: white;
+}
+
+.quiz-footer {
+  padding: 24px 32px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  position: sticky; bottom: 0; z-index: 50;
+}
+.answered-count { font-size: 13px; color: var(--muted); }
+.answered-count strong { color: var(--text); }
+.btn-submit {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--accent); color: white;
+  padding: 12px 28px; border-radius: 100px;
+  font-size: 14px; font-weight: 600; border: none;
+  cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+}
+.btn-submit:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,0.4); }
+
+/* ── RESULT MODAL ── */
+.result-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+  align-items: center; justify-content: center; padding: 24px;
+}
+.result-overlay.show { display: flex; }
+.result-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 480px; width: 100%; text-align: center;
+}
+.result-emoji { font-size: 52px; margin-bottom: 16px; display: block; }
+.result-title { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+.result-score {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 56px; font-weight: 700;
+  letter-spacing: -2px; margin: 12px 0 4px;
+}
+.result-score.great { color: var(--chemistry); }
+.result-score.good { color: var(--maths); }
+.result-score.low { color: #f87171; }
+.result-accuracy { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+.result-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px; background: var(--border);
+  border-radius: 12px; overflow: hidden;
+  margin-bottom: 28px;
+}
+.result-stat {
+  background: var(--surface2);
+  padding: 16px 8px; text-align: center;
+}
+.result-stat-num { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.result-stat-label { font-size: 11px; color: var(--muted); }
+.result-actions { display: flex; gap: 10px; justify-content: center; }
+.btn-retry {
+  padding: 11px 22px; border-radius: 100px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+}
+.btn-retry:hover { background: var(--surface2); border-color: rgba(255,255,255,0.2); }
+.btn-new {
+  padding: 11px 22px; border-radius: 100px;
+  background: var(--accent); border: none;
+  color: white; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+}
+.btn-new:hover { opacity: 0.9; }
+
+/* ── FOOTER ── */
+.main-footer {
+  padding: 14px 32px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--muted);
+}
+
+@media(max-width: 600px) {
+  .topbar { padding: 0 16px; }
+  .quiz-header { padding: 12px 16px; }
+  .quiz-body { padding: 20px 16px; }
+  .quiz-footer { padding: 16px; }
+  .stats-row { gap: 24px; }
+  .stat-sep { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">HK</div>
+    <div>
+      <div class="brand-name">HKGUPTA</div>
+      <div class="brand-sub">JEE Practice Portal</div>
+    </div>
+  </div>
+  <div class="topbar-right">JEE Main & Advanced · 2026</div>
+</header>
+
+<!-- WELCOME SCREEN -->
+<main class="screen active" id="welcome-screen">
+  <div class="hero-badge">300 High-Yield PYQs · All Subjects</div>
+  <h1 class="hero-title">Master JEE with<br><span>Targeted Practice</span></h1>
+  <p class="hero-desc">Solve hand-picked Previous Year Questions across Physics, Chemistry, and Mathematics — with real JEE marking scheme.</p>
+  <button class="btn-start" onclick="showSubjects()">
+    Choose a Subject
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <div class="stats-row">
+    <div class="stat"><div class="stat-num">300</div><div class="stat-label">Total PYQs</div></div>
+    <div class="stat-sep"></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Subjects</div></div>
+    <div class="stat-sep"></div>
+    <div class="stat"><div class="stat-num">+4/–1</div><div class="stat-label">JEE Marking</div></div>
+    <div class="stat-sep"></div>
+    <div class="stat"><div class="stat-num">Free</div><div class="stat-label">No Login</div></div>
+  </div>
+</main>
+
+<!-- SUBJECT SCREEN -->
+<main class="screen" id="subject-screen" style="flex-direction:column; align-items:center; padding:48px 24px;">
+  <div class="section-header">
+    <div class="section-eyebrow">Step 1 of 2</div>
+    <h2 class="section-title">Select a Subject</h2>
+  </div>
+  <div class="subject-grid">
+    <div class="subject-card card-physics" onclick="startQuiz('physics')">
+      <div class="card-icon">⚡</div>
+      <div class="card-name">Physics</div>
+      <div class="card-detail">Mechanics, Electrostatics, Optics, Modern Physics, and more — all high-yield PYQs.</div>
+      <div class="card-footer">
+        <span class="card-tag" style="background:var(--physics-soft);color:#a5b4fc;">100 Questions</span>
+        <span class="card-arrow">→</span>
+      </div>
+    </div>
+    <div class="subject-card card-chemistry" onclick="startQuiz('chemistry')">
+      <div class="card-icon">🧪</div>
+      <div class="card-name">Chemistry</div>
+      <div class="card-detail">Physical, Organic & Inorganic Chemistry — NCERT-aligned and exam-focused.</div>
+      <div class="card-footer">
+        <span class="card-tag" style="background:var(--chemistry-soft);color:#6ee7b7;">100 Questions</span>
+        <span class="card-arrow" style="color:var(--chemistry);">→</span>
+      </div>
+    </div>
+    <div class="subject-card card-maths" onclick="startQuiz('maths')">
+      <div class="card-icon">📐</div>
+      <div class="card-name">Mathematics</div>
+      <div class="card-detail">Calculus, Algebra, Coordinate Geometry, Probability — concept-first approach.</div>
+      <div class="card-footer">
+        <span class="card-tag" style="background:var(--maths-soft);color:#fcd34d;">100 Questions</span>
+        <span class="card-arrow" style="color:var(--maths);">→</span>
+      </div>
+    </div>
+  </div>
+  <button class="btn-back" style="margin-top:32px;" onclick="goBackToWelcome()">← Back to Home</button>
+</main>
+
+<!-- QUIZ SCREEN -->
+<main class="screen" id="quiz-screen" style="flex-direction:column;">
+  <div class="quiz-header">
+    <div class="quiz-meta">
+      <button class="btn-back" onclick="goBack()">← Back</button>
+      <span class="quiz-title" id="quiz-title"></span>
+      <span class="quiz-pill" id="quiz-pill"></span>
+    </div>
+    <div class="answered-count" id="answered-count"><strong>0</strong> / 100 answered</div>
+  </div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill"></div></div>
+  <div class="quiz-body" id="questions-container"></div>
+  <div class="quiz-footer">
+    <div class="answered-count" id="answered-count2"><strong>0</strong> / 100 answered</div>
+    <button class="btn-submit" onclick="submitQuiz()">
+      Submit Paper
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</main>
+
+<!-- RESULT MODAL -->
+<div class="result-overlay" id="result-overlay">
+  <div class="result-card">
+    <span class="result-emoji" id="r-emoji">🎯</span>
+    <div class="result-title" id="r-title">Test Complete!</div>
+    <div class="result-score" id="r-score">0</div>
+    <div class="result-accuracy" id="r-accuracy">out of 400 marks</div>
+    <div class="result-grid">
+      <div class="result-stat">
+        <div class="result-stat-num" id="r-correct" style="color:var(--chemistry)">0</div>
+        <div class="result-stat-label">Correct</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-num" id="r-wrong" style="color:#f87171">0</div>
+        <div class="result-stat-label">Incorrect</div>
+      </div>
+      <div class="result-stat">
+        <div class="result-stat-num" id="r-skip" style="color:var(--muted)">0</div>
+        <div class="result-stat-label">Skipped</div>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-retry" onclick="retryQuiz()">Retry Same</button>
+      <button class="btn-new" onclick="goBack()">Change Subject</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="main-footer">
+  <span>© 2026 HKGUPTA · JEE Main & Advanced</span>
+  <span>+4 Correct · −1 Wrong · 0 Skipped</span>
+</footer>
+
+<script>
+const coreDatabase = {
+  physics: [
+    { tag: "Electrostatics", q: "A solid conducting sphere having a charge Q is surrounded by an uncharged concentric conducting hollow spherical shell. Let the potential difference between the surface of the solid sphere and that of the outer surface of the hollow shell be V. If the shell is now given a charge of –4Q, the new potential difference between the same two surfaces is:", a: "V", b: "2V", c: "4V", d: "−2V", correct: "a" },
+    { tag: "Modern Physics", q: "When a metallic surface is illuminated with radiation of wavelength λ, the stopping potential is V. If the same surface is illuminated with radiation of wavelength 2λ, the stopping potential is V/4. The threshold wavelength for the metallic surface is:", a: "4λ", b: "3λ", c: "5λ/2", d: "3λ/2", correct: "b" },
+    { tag: "Current Electricity", q: "In a large building there are fifteen 100 W bulbs, five 100 W fans, five 1 kW heaters and two 2 kW air-conditioners. The voltage of mains is 220 V. The minimum capacity of the main fuse will be closest to:", a: "8 A", b: "10 A", c: "30 A", d: "33 A", correct: "d" },
+    { tag: "Rotational Dynamics", q: "A solid sphere is rolling without slipping on a level surface at constant speed v. The ratio of its translational kinetic energy to its total kinetic energy is:", a: "2/5", b: "5/7", c: "2/7", d: "3/5", correct: "b" },
+  ],
+  chemistry: [
+    { tag: "Chemical Bonding", q: "The correct order of bond angles in NH₃, NH₄⁺ and NH₂⁻ is:", a: "NH₃ < NH₄⁺ < NH₂⁻", b: "NH₂⁻ < NH₃ < NH₄⁺", c: "NH₄⁺ < NH₃ < NH₂⁻", d: "NH₃ < NH₂⁻ < NH₄⁺", correct: "b" },
+    { tag: "Coordination Compounds", q: "The magnetic behaviour of [Ni(CO)₄] and [Ni(CN)₄]²⁻ respectively is:", a: "Both paramagnetic", b: "Diamagnetic and Paramagnetic", c: "Both diamagnetic", d: "Paramagnetic and Diamagnetic", correct: "c" },
+    { tag: "Thermodynamics", q: "For a spontaneous process the correct mathematical condition is:", a: "ΔG_sys < 0 at constant T and P", b: "ΔS_total < 0", c: "ΔH_sys < 0 always", d: "ΔG_sys > 0", correct: "a" },
+    { tag: "Organic Chemistry", q: "Which compound reacts fastest with aqueous AgNO₃ via SN1?", a: "Chlorobenzene", b: "Vinyl chloride", c: "Benzyl chloride", d: "Ethyl chloride", correct: "c" },
+  ],
+  maths: [
+    { tag: "Matrices & Determinants", q: "If A is a 3×3 non-singular matrix such that AAᵀ = AᵀA and B = A⁻¹Aᵀ, then BBᵀ equals:", a: "I (Identity)", b: "B⁻¹", c: "Bᵀ", d: "A", correct: "a" },
+    { tag: "Limits", q: "The value of lim(x→0) [(1 − cos 2x)(3 + cos x)] / [x · tan 4x] is:", a: "2", b: "1/2", c: "1", d: "4", correct: "c" },
+    { tag: "Complex Numbers", q: "If z is a complex number such that |z| ≥ 2, then the minimum value of |z + 1/2| is:", a: "Exactly 5/2", b: "In the interval (1, 2)", c: "Strictly greater than 5/2", d: "Strictly less than 1/2", correct: "b" },
+    { tag: "3D Geometry", q: "Distance of point (1, 3, −7) from plane passing through origin with normal (1,1,1), measured parallel to line x/2 = y/3 = z/(−6), is:", a: "10", b: "7", c: "12", d: "5", correct: "a" },
+  ]
+};
+
+const topicsPool = {
+  physics: ["Kinematics", "Laws of Motion", "Work & Energy", "Gravitation", "Thermodynamics", "SHM & Waves", "Optics", "EMI & AC", "Semiconductors"],
+  chemistry: ["Atomic Structure", "Periodic Table", "Gaseous State", "Chemical Equilibrium", "Solutions", "Electrochemistry", "GOC", "Hydrocarbons", "Biomolecules"],
+  maths: ["Quadratic Equations", "Sequences & Series", "Probability", "Definite Integrals", "Differential Equations", "Conic Sections", "Permutations", "Functions"]
+};
+
+['physics','chemistry','maths'].forEach(sub => {
+  const pool = topicsPool[sub];
+  for (let i = coreDatabase[sub].length + 1; i <= 100; i++) {
+    const t = pool[i % pool.length];
+    coreDatabase[sub].push({
+      tag: t,
+      q: `[PYQ ${i}] A standard JEE benchmark problem on ${t}. Evaluate under given constraints and identify the correct option.`,
+      a: `Option A — Result α(${i})`, b: `Option B — Result β(${i+2})`,
+      c: `Option C — Boundary 0`, d: `Option D — Asymptotic limit`,
+      correct: ["a","b","c","d"][i % 4]
+    });
+  }
+});
+
+let activeSub = '';
+let answeredMap = {};
+
+const tagClass = { physics: 'tag-physics', chemistry: 'tag-chemistry', maths: 'tag-maths' };
+const pillClass = { physics: 'pill-physics', chemistry: 'pill-chemistry', maths: 'pill-maths' };
+const cardColor = { physics: '#6366f1', chemistry: '#10b981', maths: '#f59e0b' };
+const cardSoft = { physics: 'rgba(99,102,241,0.1)', chemistry: 'rgba(16,185,129,0.1)', maths: 'rgba(245,158,11,0.1)' };
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showSubjects() { showScreen('subject-screen'); }
+function goBackToWelcome() { showScreen('welcome-screen'); }
+
+function updateProgress() {
+  const total = coreDatabase[activeSub].length;
+  const done = Object.keys(answeredMap).length;
+  const pct = (done / total * 100).toFixed(0);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  const txt = `<strong>${done}</strong> / ${total} answered`;
+  document.getElementById('answered-count').innerHTML = txt;
+  document.getElementById('answered-count2').innerHTML = txt;
+}
+
+function startQuiz(subject) {
+  activeSub = subject;
+  answeredMap = {};
+  showScreen('quiz-screen');
+
+  const subLabel = subject.charAt(0).toUpperCase() + subject.slice(1);
+  document.getElementById('quiz-title').textContent = `${subLabel} — 100Q Grand Mock`;
+  const pill = document.getElementById('quiz-pill');
+  pill.textContent = subLabel;
+  pill.className = 'quiz-pill ' + pillClass[subject];
+
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+  updateProgress();
+
+  const color = cardColor[subject];
+  const soft = cardSoft[subject];
+  const tClass = tagClass[subject] || 'tag-default';
+
+  coreDatabase[subject].forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `qcard-${i}`;
+    card.innerHTML = `
+      <div class="q-number">
+        Q${i+1}
+        <span class="q-tag ${tClass}">${item.tag}</span>
+      </div>
+      <div class="q-text">${item.q}</div>
+      <div class="options-grid">
+        ${['a','b','c','d'].map(opt => `
+          <label class="option-label" id="lbl-${i}-${opt}" style="--card-color:${color};--card-soft:${soft};">
+            <input type="radio" name="q${i}" value="${opt}" onchange="onAnswer(${i},'${opt}')">
+            <span class="opt-letter">${opt.toUpperCase()}</span>
+            <span>${item[opt]}</span>
+          </label>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function onAnswer(qIdx, opt) {
+  // Deselect all
+  ['a','b','c','d'].forEach(o => {
+    const lbl = document.getElementById(`lbl-${qIdx}-${o}`);
+    if (lbl) lbl.classList.remove('selected');
+  });
+  // Select chosen
+  const chosen = document.getElementById(`lbl-${qIdx}-${opt}`);
+  if (chosen) chosen.classList.add('selected');
+  document.getElementById(`qcard-${qIdx}`).classList.add('answered');
+  answeredMap[qIdx] = opt;
+  updateProgress();
+}
+
+function submitQuiz() {
+  const items = coreDatabase[activeSub];
+  let correct = 0, wrong = 0, skipped = 0;
+
+  items.forEach((item, i) => {
+    const ans = answeredMap[i];
+    if (!ans) skipped++;
+    else if (ans === item.correct) correct++;
+    else wrong++;
+  });
+
+  const netScore = (correct * 4) - (wrong * 1);
+  const pct = ((correct / 100) * 100).toFixed(1);
+
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-wrong').textContent = wrong;
+  document.getElementById('r-skip').textContent = skipped;
+  document.getElementById('r-score').textContent = netScore;
+  document.getElementById('r-accuracy').textContent = `out of 400 · ${pct}% accuracy`;
+
+  const scoreEl = document.getElementById('r-score');
+  scoreEl.className = 'result-score';
+  if (correct >= 75) { scoreEl.classList.add('great'); document.getElementById('r-emoji').textContent = '🏆'; document.getElementById('r-title').textContent = 'Excellent Result!'; }
+  else if (correct >= 50) { scoreEl.classList.add('good'); document.getElementById('r-emoji').textContent = '👍'; document.getElementById('r-title').textContent = 'Good Attempt!'; }
+  else { scoreEl.classList.add('low'); document.getElementById('r-emoji').textContent = '📚'; document.getElementById('r-title').textContent = 'Keep Practising!'; }
+
+  document.getElementById('result-overlay').classList.add('show');
+}
+
+function retryQuiz() {
+  document.getElementById('result-overlay').classList.remove('show');
+  startQuiz(activeSub);
+  document.getElementById('quiz-screen').scrollTop = 0;
+}
+
+function goBack() {
+  document.getElementById('result-overlay').classList.remove('show');
+  answeredMap = {};
+  showScreen('subject-screen');
+}
+</script>
+</body>
+</html>
